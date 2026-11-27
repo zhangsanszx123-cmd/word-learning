@@ -1,0 +1,10 @@
+import 'server-only';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import { databaseConfig } from '@/db/connection.mjs';
+import * as schema from '@/db/schema';
+const globalForDb = globalThis as typeof globalThis & { lexiDatabaseClient?: ReturnType<typeof postgres> };
+const config = databaseConfig();
+export const client = globalForDb.lexiDatabaseClient ?? postgres(config.connectionString, config.options);
+if (process.env.NODE_ENV !== 'production') globalForDb.lexiDatabaseClient = client;
+export const db = drizzle(client, { schema });

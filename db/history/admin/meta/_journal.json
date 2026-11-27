@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794493079583,
+      "tag": "0000_outstanding_lilandra",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794494771917,
+      "tag": "0001_safe_sir_ram",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794498395634,
+      "tag": "0002_lean_silver_surfer",
+      "breakpoints": true
+    }
+  ]
+}

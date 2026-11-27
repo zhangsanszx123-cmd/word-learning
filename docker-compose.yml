@@ -1,0 +1,34 @@
+name: word-learning
+services:
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE to a verified immutable image reference}
+    restart: unless-stopped
+    init: true
+    ports: ['127.0.0.1:13004:3000']
+    env_file:
+      - path: ./deploy/runtime.env
+        format: raw
+    environment:
+      NEXT_PUBLIC_APP_URL: http://43.143.85.207:8084
+      DB_CA_CERT: /run/secrets/postgres-ca.pem
+      DB_TLS_SERVERNAME: 43.143.85.207
+    volumes:
+      - type: bind
+        source: ./deploy/secrets/postgres-ca.pem
+        target: /run/secrets/postgres-ca.pem
+        read_only: true
+        bind: {create_host_path: false}
+    networks:
+      shared:
+        aliases: [word-learning-app]
+    mem_limit: 1g
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  shared:
+    external: true
+    name: 1panel-network

@@ -1,0 +1,2 @@
+ALTER TABLE "admin-users" ADD COLUMN "status" text DEFAULT 'active' NOT NULL;--> statement-breakpoint
+ALTER TABLE "admin-users" ADD CONSTRAINT "admin_users_status_check" CHECK ("admin-users"."status" in ('active', 'disabled'));
