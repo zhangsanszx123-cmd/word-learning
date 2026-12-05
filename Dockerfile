@@ -8,7 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=word-learning-pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 FROM deps AS builder
 COPY . .
-ARG NEXT_PUBLIC_APP_URL=http://43.143.85.207:8084
+ARG NEXT_PUBLIC_APP_URL=https://words.ai-video.site
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 # Only a non-secret placeholder is needed for module initialization; no DB calls.
 RUN DATABASE_URL=postgresql://build:build@127.0.0.1/build pnpm build

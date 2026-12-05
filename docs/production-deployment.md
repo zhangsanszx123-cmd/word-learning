@@ -4,7 +4,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 访问地址 | `http://43.143.85.207:8084/` |
+| 访问地址 | `https://words.ai-video.site` |
 | 应用、Compose、镜像名 | `word-learning` |
 | 服务器目录 | `/opt/projects/word-learning` |
 | SSH 用户及端口 | `ubuntu` / `22` |
@@ -12,11 +12,11 @@
 | 网络 | 现有 `1panel-network`，唯一别名 `word-learning-app` |
 | 运行方式 | 一个 Next.js 容器同时提供学习端和 `/admin` 后台 |
 
-现有 80、8081、8082、8083 网站保持原有配置。用户已确认云防火墙放行 8084；13004 不对公网开放。
+当前通过域名 HTTPS 网站反向代理访问；13004 不对公网开放。
 
 ## 配置与数据
 
-私密值只保存在服务器 `deploy/runtime.env`（600），从当前项目本地配置安全导入，不打印或提交。`NEXT_PUBLIC_APP_URL` 使用完整 8084 地址，构建时与运行时一致。
+私密值只保存在服务器 `deploy/runtime.env`（600），从当前项目本地配置安全导入，不打印或提交。`NEXT_PUBLIC_APP_URL` 使用 `https://words.ai-video.site`，Dockerfile 构建默认值与 Compose 运行时值保持一致。Compose 的 `environment` 会覆盖 `runtime.env` 中的同名变量。变更域名需同步两处配置并重新构建和部署镜像，单改环境文件或重启容器不足以更新构建产物。此 HTTPS 配置同时使学习端和后台的会话 Cookie 启用 `Secure`。
 
 沿用既有 `ai-words` 数据库。生产使用 `word_learning_app` 受限登录角色，无超级用户、建库、建角色和 DDL 权限。RLS 保持启用，仅按 `deploy/runtime-role.sql` 给该服务角色授权，不向匿名角色放开账号、会话或学习记录。使用应用账号时仍逐次验证终端用户和管理员权限。
 
@@ -32,7 +32,7 @@ GitHub `production` 环境限制 `main`，保存 SSH 主机、端口、用户名
 
 流程沿用部署手册：类型、Lint、单元检查 → linux/amd64 镜像 → config digest 标签 → gzip 归档 → SSH 直传 → 校验 SHA-256 和导入后 digest → Compose 健康检查。失败恢复上一个成功镜像。首次成功后，下一次版本更新才会生成上一版本记录。
 
-OpenResty 模板在 `deploy/openresty-8084.conf`，保留 Host 端口、覆盖来源 IP 转发头，清空伪造的 Cloudflare IP 头。上传限制为 32 MB，与后台 30 MB 文件上限匹配。
+`deploy/openresty-8084.conf` 为历史 IP/HTTP 代理模板。当前生产 HTTPS 站点应反向代理到 `127.0.0.1:13004`，保留公开域名的 Host、X-Forwarded-Host 和 HTTPS 的 X-Forwarded-Proto，覆盖来源 IP 转发头，清空伪造的 Cloudflare IP 头。上传限制为 32 MB，与后台 30 MB 文件上限匹配。发布后验证学习端和后台 HTTPS 登录及会话 Cookie 的 Secure、HttpOnly 属性。
 
 ```sh
 cd /opt/projects/word-learning
